@@ -1,0 +1,1772 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>SOLVO — Your Career Operating System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,500;0,9..144,700;0,9..144,900;1,9..144,300;1,9..144,700&family=Outfit:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+
+  <style>
+  /* ═══════════════════════════════════════════════════
+     DESIGN TOKENS — Liquid Spatial OS
+  ═══════════════════════════════════════════════════ */
+  :root {
+    /* Surfaces */
+    --bg:            #EEE9E2;
+    --bg-warm:       #E8E2DA;
+    --glass:         rgba(255,255,255,0.62);
+    --glass-strong:  rgba(255,255,255,0.82);
+    --glass-subtle:  rgba(255,255,255,0.35);
+    --glass-border:  rgba(255,255,255,0.9);
+    --glass-border2: rgba(255,255,255,0.5);
+    --inner-shadow:  inset 0 1px 0 rgba(255,255,255,0.9);
+
+    /* Brand Palette — Material You inspired, multi-hue */
+    --indigo:        #3D5AF1;
+    --indigo-mid:    #5B7BFF;
+    --indigo-light:  rgba(61,90,241,0.10);
+    --indigo-glow:   rgba(61,90,241,0.20);
+    --coral:         #FF5757;
+    --coral-light:   rgba(255,87,87,0.10);
+    --sage:          #3A9E7C;
+    --sage-light:    rgba(58,158,124,0.10);
+    --amber:         #F59E0B;
+    --amber-light:   rgba(245,158,11,0.10);
+    --violet:        #8B5CF6;
+    --violet-light:  rgba(139,92,246,0.10);
+
+    /* Text */
+    --text:          #12122A;
+    --text2:         #4A4A70;
+    --text3:         #9898BB;
+    --text-inv:      rgba(255,255,255,0.95);
+    --text-inv2:     rgba(255,255,255,0.65);
+
+    /* Elevation shadows — Apple-style multi-layer */
+    --shadow-xs:  0 1px 3px rgba(18,18,42,0.04), 0 1px 2px rgba(18,18,42,0.06);
+    --shadow-sm:  0 2px 8px rgba(18,18,42,0.06), 0 4px 16px rgba(18,18,42,0.04);
+    --shadow-md:  0 4px 16px rgba(18,18,42,0.08), 0 12px 40px rgba(18,18,42,0.06);
+    --shadow-lg:  0 8px 32px rgba(18,18,42,0.10), 0 24px 80px rgba(18,18,42,0.08);
+    --shadow-xl:  0 16px 48px rgba(18,18,42,0.14), 0 40px 120px rgba(18,18,42,0.10);
+
+    /* Typography */
+    --font-display: 'Fraunces', Georgia, serif;
+    --font-body:    'Outfit', sans-serif;
+    --font-mono:    'DM Mono', monospace;
+
+    /* Geometry */
+    --r-sm:  10px;
+    --r-md:  16px;
+    --r-lg:  24px;
+    --r-xl:  32px;
+    --r-2xl: 48px;
+    --r-full: 9999px;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     RESET
+  ═══════════════════════════════════════════════════ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ═══════════════════════════════════════════════════
+     ANIMATED MESH GRADIENT BACKGROUND
+     macOS Sonoma wallpaper inspired
+  ═══════════════════════════════════════════════════ */
+  .mesh-bg {
+    position: fixed; inset: 0; z-index: -2;
+    background: var(--bg);
+  }
+  .mesh-blob {
+    position: absolute; border-radius: 50%;
+    filter: blur(80px); opacity: 0.45;
+    animation: blob-drift linear infinite;
+  }
+  .blob1 { width:700px;height:700px;top:-200px;left:-200px;background:radial-gradient(circle,#c7d2fe,#a5b4fc,transparent);animation-duration:20s; }
+  .blob2 { width:600px;height:600px;top:30%;right:-150px;background:radial-gradient(circle,#fde68a,#fca5a5,transparent);animation-duration:25s;animation-direction:reverse; }
+  .blob3 { width:500px;height:500px;bottom:-100px;left:30%;background:radial-gradient(circle,#a7f3d0,#6ee7b7,transparent);animation-duration:18s; }
+  .blob4 { width:400px;height:400px;top:60%;left:10%;background:radial-gradient(circle,#ddd6fe,#c4b5fd,transparent);animation-duration:22s;animation-delay:-8s; }
+  @keyframes blob-drift {
+    0%   { transform: translate(0,0) scale(1) rotate(0deg); }
+    33%  { transform: translate(60px,-40px) scale(1.08) rotate(120deg); }
+    66%  { transform: translate(-40px,50px) scale(0.95) rotate(240deg); }
+    100% { transform: translate(0,0) scale(1) rotate(360deg); }
+  }
+
+  /* Fine grain texture */
+  .grain {
+    position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     GLASS MIXIN (reusable class)
+  ═══════════════════════════════════════════════════ */
+  .glass {
+    background: var(--glass);
+    backdrop-filter: blur(24px) saturate(1.4);
+    -webkit-backdrop-filter: blur(24px) saturate(1.4);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-md), var(--inner-shadow);
+  }
+  .glass-strong {
+    background: var(--glass-strong);
+    backdrop-filter: blur(40px) saturate(1.6);
+    -webkit-backdrop-filter: blur(40px) saturate(1.6);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--shadow-lg), var(--inner-shadow);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     DYNAMIC ISLAND — top bar
+     Apple Dynamic Island inspired awareness bar
+  ═══════════════════════════════════════════════════ */
+  .dynamic-island-wrap {
+    position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+    z-index: 200;
+  }
+  .dynamic-island {
+    background: rgba(18,18,42,0.92);
+    backdrop-filter: blur(20px) saturate(1.8);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: var(--r-full);
+    padding: 10px 18px;
+    display: flex; align-items: center; gap: 14px;
+    box-shadow: 0 2px 20px rgba(18,18,42,0.25), var(--inner-shadow);
+    cursor: pointer;
+    transition: all 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    white-space: nowrap;
+  }
+  .dynamic-island:hover {
+    padding: 10px 26px;
+    gap: 18px;
+    box-shadow: 0 4px 32px rgba(18,18,42,0.35), var(--inner-shadow);
+  }
+  .di-live-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: #34D399;
+    box-shadow: 0 0 8px #34D399;
+    animation: live-pulse 2s ease-in-out infinite;
+    flex-shrink: 0;
+  }
+  @keyframes live-pulse {
+    0%,100% { opacity:1; transform:scale(1); }
+    50%      { opacity:0.5; transform:scale(0.7); }
+  }
+  .di-text { font-family: var(--font-body); font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.85); }
+  .di-highlight { color: #A5B4FC; font-weight: 600; }
+  .di-divider { width:1px; height:16px; background:rgba(255,255,255,0.15); }
+  .di-metric { font-family: var(--font-mono); font-size: 12px; color: rgba(255,255,255,0.55); }
+  .di-metric span { color: #FDE68A; font-weight: 500; }
+
+  /* ═══════════════════════════════════════════════════
+     NAV — macOS Menu Bar inspired
+  ═══════════════════════════════════════════════════ */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    padding: 14px 0;
+    transition: all 0.3s ease;
+  }
+  nav.scrolled {
+    background: rgba(238,233,226,0.7);
+    backdrop-filter: blur(20px) saturate(1.5);
+    border-bottom: 1px solid rgba(255,255,255,0.6);
+    box-shadow: 0 1px 0 rgba(18,18,42,0.05);
+  }
+  .nav-inner {
+    max-width: 1200px; margin: 0 auto; padding: 0 28px;
+    display: flex; align-items: center; gap: 0;
+  }
+  .logo {
+    font-family: var(--font-display); font-size: 22px; font-weight: 700;
+    letter-spacing: -0.02em; color: var(--text);
+    display: flex; align-items: center; gap: 8px;
+    margin-right: 48px;
+  }
+  .logo-gem {
+    width: 30px; height: 30px; border-radius: 9px;
+    background: linear-gradient(135deg, var(--indigo) 0%, var(--violet) 100%);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 2px 8px rgba(61,90,241,0.35);
+  }
+  .logo-gem svg { width:14px;height:14px; }
+  .logo-name { color: var(--text); }
+  .logo-name em { font-style: italic; color: var(--indigo); }
+  .nav-links {
+    display: flex; align-items: center; gap: 4px;
+    list-style: none; flex: 1;
+  }
+  .nav-links a {
+    font-size: 14px; font-weight: 500; color: var(--text2);
+    padding: 6px 14px; border-radius: var(--r-full);
+    transition: all 0.2s;
+  }
+  .nav-links a:hover { background: rgba(255,255,255,0.5); color: var(--text); }
+  .nav-right { display: flex; align-items: center; gap: 10px; }
+  .btn {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--font-body); font-weight: 600;
+    border: none; cursor: pointer;
+    transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .btn-ghost {
+    font-size: 14px; padding: 8px 18px; border-radius: var(--r-full);
+    background: transparent; color: var(--text2);
+    border: 1px solid rgba(18,18,42,0.12);
+  }
+  .btn-ghost:hover { background: rgba(255,255,255,0.6); color: var(--text); transform: translateY(-1px); }
+  .btn-primary {
+    font-size: 14px; padding: 9px 20px; border-radius: var(--r-full);
+    background: var(--text); color: white;
+    box-shadow: 0 2px 8px rgba(18,18,42,0.2);
+  }
+  .btn-primary:hover { transform: translateY(-2px) scale(1.02); box-shadow: 0 6px 20px rgba(18,18,42,0.25); }
+  .btn-lg { font-size: 16px; padding: 14px 28px; border-radius: var(--r-full); }
+  .btn-indigo { background: var(--indigo); box-shadow: 0 4px 16px rgba(61,90,241,0.35); }
+  .btn-indigo:hover { background: var(--indigo-mid); box-shadow: 0 6px 24px rgba(61,90,241,0.45); transform: translateY(-2px) scale(1.02); }
+
+  /* ═══════════════════════════════════════════════════
+     HERO
+  ═══════════════════════════════════════════════════ */
+  #hero {
+    min-height: 100vh; padding-top: 120px; padding-bottom: 80px;
+    display: flex; align-items: center;
+    position: relative; overflow: hidden;
+  }
+  .hero-container { max-width:1200px;margin:0 auto;padding:0 28px;width:100%; }
+
+  /* Hero text */
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 8px;
+    background: var(--glass-strong);
+    border: 1px solid var(--glass-border);
+    border-radius: var(--r-full);
+    padding: 7px 16px; margin-bottom: 28px;
+    font-size: 13px; font-weight: 500; color: var(--text2);
+    box-shadow: var(--shadow-xs), var(--inner-shadow);
+  }
+  .eyebrow-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--indigo);
+    box-shadow: 0 0 6px var(--indigo);
+  }
+  .hero-headline {
+    font-family: var(--font-display);
+    font-size: clamp(52px,7vw,88px);
+    font-weight: 900; line-height: 1.0; letter-spacing: -0.04em;
+    margin-bottom: 24px; max-width: 600px;
+  }
+  .hero-headline .serif-italic { font-style: italic; font-weight: 300; color: var(--indigo); }
+  .hero-sub {
+    font-size: 18px; line-height: 1.7; color: var(--text2);
+    max-width: 480px; margin-bottom: 40px;
+    font-weight: 300;
+  }
+  .hero-actions { display: flex; align-items: center; gap: 12px; margin-bottom: 56px; flex-wrap: wrap; }
+
+  /* Hero trust bar */
+  .trust-bar {
+    display: flex; align-items: center; gap: 20px;
+    flex-wrap: wrap;
+  }
+  .trust-avatars { display: flex; }
+  .trust-av {
+    width: 32px; height: 32px; border-radius: 50%;
+    border: 2px solid var(--bg);
+    margin-left: -8px; overflow: hidden;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 12px; font-weight: 700; color: white;
+    box-shadow: var(--shadow-xs);
+  }
+  .trust-av:first-child { margin-left: 0; }
+  .trust-text { font-size: 13px; color: var(--text3); }
+  .trust-text strong { color: var(--text2); }
+  .trust-divider { width:1px;height:20px;background:rgba(18,18,42,0.1); }
+  .trust-rating { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text3); }
+  .stars-row { color: var(--amber); font-size: 13px; letter-spacing: 1px; }
+
+  /* ── iOS Widget Grid (hero right) ── */
+  .hero-widgets {
+    position: absolute; right: -20px; top: 50%;
+    transform: translateY(-50%);
+    width: 480px;
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .widget {
+    border-radius: var(--r-xl);
+    padding: 20px;
+    position: relative; overflow: hidden;
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .widget:hover { transform: translateY(-4px) scale(1.02); }
+  /* iOS widget sizes */
+  .w-tall { grid-row: span 2; }
+  .w-wide { grid-column: span 2; }
+
+  /* Widget themes */
+  .w-indigo  { background: linear-gradient(135deg, #3D5AF1 0%, #6C8EFF 100%); box-shadow: 0 8px 32px rgba(61,90,241,0.35); }
+  .w-coral   { background: linear-gradient(135deg, #FF5757 0%, #FF8A65 100%); box-shadow: 0 8px 32px rgba(255,87,87,0.3); }
+  .w-sage    { background: linear-gradient(135deg, #059669 0%, #34D399 100%); box-shadow: 0 8px 32px rgba(5,150,105,0.3); }
+  .w-amber   { background: linear-gradient(135deg, #D97706 0%, #FBBF24 100%); box-shadow: 0 8px 32px rgba(217,119,6,0.3); }
+  .w-violet  { background: linear-gradient(135deg, #7C3AED 0%, #A78BFA 100%); box-shadow: 0 8px 32px rgba(124,58,237,0.3); }
+  .w-glass   { background: var(--glass-strong); box-shadow: var(--shadow-md), var(--inner-shadow); }
+  .w-dark    { background: rgba(18,18,42,0.88); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); box-shadow: var(--shadow-lg); }
+
+  .w-label {
+    font-family: var(--font-mono); font-size: 10px;
+    text-transform: uppercase; letter-spacing: 0.12em;
+    opacity: 0.6; margin-bottom: 10px;
+  }
+  .w-label.dark-text { color: var(--text2); }
+  .w-label.light-text { color: rgba(255,255,255,0.7); }
+  .w-val {
+    font-family: var(--font-display); font-size: 44px;
+    font-weight: 700; line-height: 1; letter-spacing: -0.03em;
+  }
+  .w-val.light { color: white; }
+  .w-val.dark  { color: var(--text); }
+  .w-unit { font-size: 18px; opacity: 0.6; }
+  .w-sub { font-size: 12px; margin-top: 6px; }
+  .w-sub.light { color: rgba(255,255,255,0.7); }
+  .w-sub.dark  { color: var(--text2); }
+
+  /* Wear OS circular progress ring */
+  .ring-widget { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
+  .ring-stack { position: relative; width: 100px; height: 100px; }
+  .ring-stack svg { width:100%;height:100%;transform:rotate(-90deg); }
+  .ring-center {
+    position: absolute; top: 50%; left: 50%;
+    transform: translate(-50%,-50%);
+    text-align: center;
+  }
+  .ring-num { font-family: var(--font-display); font-size: 22px; font-weight: 700; }
+  .ring-small { font-size: 10px; opacity: 0.6; }
+
+  /* Mini bar */
+  .mini-bar-track { height: 5px; border-radius: 3px; background: rgba(255,255,255,0.2); margin-top: 12px; overflow: hidden; }
+  .mini-bar-fill  { height: 100%; border-radius: 3px; background: rgba(255,255,255,0.8); }
+
+  /* Kanban preview in widget */
+  .kanban-mini { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+  .kb-item {
+    background: rgba(255,255,255,0.15); border-radius: 8px;
+    padding: 7px 10px; font-size: 11px;
+    color: rgba(255,255,255,0.9); font-weight: 500;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .kb-dot { width:6px;height:6px;border-radius:50%;flex-shrink:0; }
+
+  /* Trait bars in widget */
+  .trait-mini { margin-top: 8px; }
+  .trait-row { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+  .trait-name { font-size: 10px; color: var(--text2); width: 70px; flex-shrink: 0; }
+  .trait-bar-bg { flex: 1; height: 5px; border-radius: 3px; background: rgba(18,18,42,0.08); overflow: hidden; }
+  .trait-bar-fill { height: 100%; border-radius: 3px; }
+  .trait-score { font-family: var(--font-mono); font-size: 10px; color: var(--text3); width: 24px; text-align: right; }
+
+  /* Floating widget glow */
+  .widget::before {
+    content: ''; position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.5), transparent);
+    border-radius: var(--r-xl) var(--r-xl) 0 0;
+  }
+
+  /* ── Hero animation on load ── */
+  @keyframes fade-up { from { opacity:0;transform:translateY(24px); } to { opacity:1;transform:translateY(0); } }
+  .hero-eyebrow  { animation: fade-up 0.6s 0.1s both cubic-bezier(0.16,1,0.3,1); }
+  .hero-headline { animation: fade-up 0.7s 0.2s both cubic-bezier(0.16,1,0.3,1); }
+  .hero-sub      { animation: fade-up 0.7s 0.32s both cubic-bezier(0.16,1,0.3,1); }
+  .hero-actions  { animation: fade-up 0.7s 0.44s both cubic-bezier(0.16,1,0.3,1); }
+  .trust-bar     { animation: fade-up 0.7s 0.56s both cubic-bezier(0.16,1,0.3,1); }
+  .hero-widgets  { animation: fade-up 0.9s 0.3s both cubic-bezier(0.16,1,0.3,1); }
+
+  /* ═══════════════════════════════════════════════════
+     APP DOCK — macOS Dock inspired
+  ═══════════════════════════════════════════════════ */
+  .dock-section { padding: 0 0 80px; }
+  .dock-label {
+    text-align: center; font-family: var(--font-mono); font-size: 11px;
+    text-transform: uppercase; letter-spacing: 0.15em;
+    color: var(--text3); margin-bottom: 24px;
+  }
+  .dock-wrap { display: flex; justify-content: center; }
+  .dock {
+    display: flex; align-items: flex-end; gap: 10px;
+    padding: 16px 20px;
+    background: var(--glass-strong);
+    backdrop-filter: blur(40px) saturate(1.6);
+    border: 1px solid var(--glass-border);
+    border-radius: 28px;
+    box-shadow: var(--shadow-lg), var(--inner-shadow);
+  }
+  .dock-item {
+    display: flex; flex-direction: column; align-items: center; gap: 4px;
+    cursor: pointer;
+    transition: transform 0.2s cubic-bezier(0.34,1.56,0.64,1);
+    position: relative;
+  }
+  .dock-item:hover { transform: translateY(-12px) scale(1.15); }
+  .dock-item:hover .dock-tooltip { opacity: 1; transform: translateY(-4px); }
+  .dock-icon {
+    width: 56px; height: 56px; border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 26px;
+    box-shadow: 0 4px 12px rgba(18,18,42,0.15);
+    transition: box-shadow 0.2s;
+  }
+  .dock-item:hover .dock-icon { box-shadow: 0 8px 24px rgba(18,18,42,0.2); }
+  .dock-dot { width:4px;height:4px;border-radius:50%;background:var(--text3);margin-top:2px; }
+  .dock-tooltip {
+    position: absolute; bottom: calc(100% + 16px);
+    background: rgba(18,18,42,0.88); backdrop-filter: blur(12px);
+    color: white; font-size: 12px; font-weight: 500;
+    padding: 5px 10px; border-radius: 8px;
+    white-space: nowrap; pointer-events: none;
+    opacity: 0; transform: translateY(0);
+    transition: all 0.2s;
+  }
+  .dock-tooltip::after {
+    content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+    border: 4px solid transparent; border-top-color: rgba(18,18,42,0.88);
+  }
+
+  /* ═══════════════════════════════════════════════════
+     SECTION SHARED
+  ═══════════════════════════════════════════════════ */
+  .section { padding: 100px 0; }
+  .container { max-width:1200px;margin:0 auto;padding:0 28px; }
+  .section-tag {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--font-mono); font-size: 11px; font-weight: 500;
+    text-transform: uppercase; letter-spacing: 0.1em;
+    color: var(--text3); margin-bottom: 14px;
+  }
+  .section-tag::before { content: '○'; font-size: 8px; opacity: 0.5; }
+  .section-title {
+    font-family: var(--font-display); font-size: clamp(32px,4vw,52px);
+    font-weight: 700; line-height: 1.1; letter-spacing: -0.03em;
+    margin-bottom: 16px;
+  }
+  .section-title em { font-style: italic; font-weight: 300; color: var(--indigo); }
+  .section-sub { font-size: 16px; color: var(--text2); max-width: 520px; line-height: 1.7; font-weight: 300; }
+  .section-header { margin-bottom: 60px; }
+  .section-header.center { text-align: center; }
+  .section-header.center .section-sub { margin: 0 auto; }
+
+  /* ═══════════════════════════════════════════════════
+     SCROLL REVEAL
+  ═══════════════════════════════════════════════════ */
+  .reveal { opacity:0; transform:translateY(24px); transition: opacity 0.7s cubic-bezier(0.16,1,0.3,1), transform 0.7s cubic-bezier(0.16,1,0.3,1); }
+  .reveal.in { opacity:1; transform:translateY(0); }
+  .delay-1 { transition-delay: 0.1s; }
+  .delay-2 { transition-delay: 0.2s; }
+  .delay-3 { transition-delay: 0.3s; }
+  .delay-4 { transition-delay: 0.4s; }
+
+  /* ═══════════════════════════════════════════════════
+     FEATURE SHOWCASE — Apple-style bento grid
+  ═══════════════════════════════════════════════════ */
+  #features { background: transparent; }
+  .bento-grid {
+    display: grid;
+    grid-template-columns: repeat(12, 1fr);
+    grid-template-rows: auto;
+    gap: 16px;
+  }
+
+  .bento-card {
+    border-radius: var(--r-xl);
+    padding: 32px;
+    position: relative; overflow: hidden;
+    transition: transform 0.35s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.35s;
+  }
+  .bento-card:hover { transform: translateY(-5px) scale(1.01); }
+
+  /* Glass bento card */
+  .bc-glass { background: var(--glass); backdrop-filter: blur(24px) saturate(1.4); border: 1px solid var(--glass-border); box-shadow: var(--shadow-md), var(--inner-shadow); }
+  .bc-indigo { background: linear-gradient(145deg, #3D5AF1 0%, #5B7BFF 100%); box-shadow: 0 8px 40px rgba(61,90,241,0.3); }
+  .bc-dark   { background: rgba(18,18,42,0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); box-shadow: var(--shadow-lg); }
+  .bc-coral  { background: linear-gradient(145deg, #FF5757 0%, #FF8A65 100%); box-shadow: 0 8px 40px rgba(255,87,87,0.25); }
+  .bc-sage   { background: linear-gradient(145deg, #059669 0%, #3DB890 100%); box-shadow: 0 8px 40px rgba(5,150,105,0.25); }
+  .bc-amber  { background: linear-gradient(145deg, #D97706 0%, #FBBF24 100%); box-shadow: 0 8px 40px rgba(217,119,6,0.25); }
+  .bc-violet { background: linear-gradient(145deg, #7C3AED 0%, #A78BFA 100%); box-shadow: 0 8px 40px rgba(124,58,237,0.25); }
+  .bc-warm   { background: rgba(255,248,240,0.8); backdrop-filter: blur(16px); border: 1px solid rgba(255,200,150,0.3); box-shadow: var(--shadow-sm); }
+
+  /* Bento layout positions */
+  .bc-1 { grid-column: span 5; grid-row: span 2; }
+  .bc-2 { grid-column: span 4; }
+  .bc-3 { grid-column: span 3; }
+  .bc-4 { grid-column: span 4; }
+  .bc-5 { grid-column: span 3; }
+  .bc-6 { grid-column: span 5; }
+  .bc-7 { grid-column: span 4; }
+  .bc-8 { grid-column: span 3; }
+
+  .bc-chip {
+    display: inline-flex; align-items: center; gap: 5px;
+    font-size: 11px; font-weight: 500;
+    padding: 4px 10px; border-radius: var(--r-full);
+    margin-bottom: 16px; letter-spacing: 0.02em;
+  }
+  .bc-chip-light { background: rgba(255,255,255,0.2); color: rgba(255,255,255,0.8); }
+  .bc-chip-dark  { background: rgba(18,18,42,0.07); color: var(--text2); }
+  .bc-chip-indigo { background: var(--indigo-light); color: var(--indigo); border: 1px solid rgba(61,90,241,0.2); }
+
+  .bc-title {
+    font-family: var(--font-display); font-size: 24px;
+    font-weight: 700; letter-spacing: -0.02em; line-height: 1.2;
+    margin-bottom: 10px;
+  }
+  .bc-title.light { color: white; }
+  .bc-title.dark  { color: var(--text); }
+  .bc-body { font-size: 14px; line-height: 1.65; }
+  .bc-body.light { color: rgba(255,255,255,0.72); }
+  .bc-body.dark  { color: var(--text2); }
+
+  .bc-num {
+    font-family: var(--font-display); font-size: 72px; font-weight: 900;
+    letter-spacing: -0.04em; line-height: 1; margin-bottom: 8px;
+  }
+  .bc-num.light { color: rgba(255,255,255,0.92); }
+  .bc-num.dark  { color: var(--text); }
+
+  /* Decorative glow orb on bento cards */
+  .bc-orb {
+    position: absolute; border-radius: 50%; pointer-events: none;
+    filter: blur(40px); opacity: 0.35;
+  }
+
+  /* Wear OS ring in bento */
+  .bento-ring-grid { display: flex; gap: 12px; justify-content: center; margin-top: 12px; }
+  .bento-ring { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+  .bento-ring svg { width: 70px; height: 70px; transform: rotate(-90deg); }
+  .bento-ring-label { font-size: 10px; color: rgba(255,255,255,0.6); }
+
+  /* Monday.com style status dots row */
+  .status-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .status-name { font-size: 12px; flex: 1; }
+  .status-name.light { color: rgba(255,255,255,0.8); }
+  .status-dots { display: flex; gap: 3px; }
+  .s-dot { width:16px;height:16px;border-radius:4px; }
+
+  /* ClickUp style priority tags */
+  .priority-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 12px; }
+  .p-tag {
+    font-size: 11px; font-weight: 600; padding: 4px 10px;
+    border-radius: 6px; display: flex; align-items: center; gap: 4px;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     macOS APP WINDOW (Dashboard preview)
+  ═══════════════════════════════════════════════════ */
+  #dashboard-preview { background: transparent; }
+  .preview-layout { display: grid; grid-template-columns: 1fr 1.1fr; gap: 72px; align-items: center; }
+  .preview-text .section-tag { margin-bottom: 14px; }
+  .preview-list { list-style: none; display: flex; flex-direction: column; gap: 14px; margin-top: 28px; }
+  .preview-list li {
+    display: flex; align-items: flex-start; gap: 14px;
+    font-size: 15px; color: var(--text2); line-height: 1.6;
+  }
+  .prev-icon {
+    width: 32px; height: 32px; border-radius: 9px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 15px; flex-shrink: 0;
+    box-shadow: var(--shadow-xs);
+  }
+
+  /* macOS window */
+  .macos-window {
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-xl), var(--inner-shadow);
+    border: 1px solid rgba(255,255,255,0.85);
+    background: rgba(248,248,252,0.95);
+    backdrop-filter: blur(40px);
+  }
+  .macos-titlebar {
+    background: rgba(240,238,245,0.95);
+    padding: 12px 16px;
+    display: flex; align-items: center; gap: 12px;
+    border-bottom: 1px solid rgba(0,0,0,0.06);
+  }
+  .traffic-lights { display: flex; gap: 7px; }
+  .tl { width:12px;height:12px;border-radius:50%; }
+  .tl-red   { background: #FF5F57; }
+  .tl-amber { background: #FEBC2E; }
+  .tl-green { background: #28C840; }
+  .titlebar-title {
+    flex: 1; text-align: center;
+    font-size: 13px; font-weight: 600; color: var(--text2);
+  }
+  .titlebar-controls { display: flex; gap: 6px; }
+  .tc {
+    font-size: 11px; padding: 4px 10px; border-radius: 6px;
+    background: rgba(18,18,42,0.06); color: var(--text2);
+    font-weight: 500; border: none; cursor: pointer;
+  }
+  .tc.active { background: var(--indigo); color: white; }
+
+  /* App layout */
+  .app-body { display: flex; height: 360px; }
+  .app-sidebar {
+    width: 180px; flex-shrink: 0;
+    background: rgba(244,242,248,0.7);
+    border-right: 1px solid rgba(0,0,0,0.06);
+    padding: 16px 10px;
+  }
+  .app-section-label {
+    font-size: 10px; font-weight: 600; color: var(--text3);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    padding: 0 8px; margin-bottom: 6px; margin-top: 12px;
+  }
+  .app-section-label:first-child { margin-top: 0; }
+  .sb-item {
+    display: flex; align-items: center; gap: 8px;
+    padding: 7px 10px; border-radius: 9px;
+    font-size: 13px; font-weight: 500; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+    margin-bottom: 2px;
+  }
+  .sb-item:hover { background: rgba(255,255,255,0.7); color: var(--text); }
+  .sb-item.active { background: white; color: var(--indigo); box-shadow: var(--shadow-xs); }
+  .sb-icon { font-size: 14px; width: 18px; text-align: center; }
+
+  .app-main { flex: 1; overflow: auto; padding: 16px; }
+  .app-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .app-title { font-family: var(--font-display); font-size: 18px; font-weight: 700; color: var(--text); }
+  .app-actions { display: flex; gap: 6px; }
+  .aa-btn {
+    font-size: 11px; padding: 5px 12px; border-radius: 7px;
+    background: white; color: var(--text2); font-weight: 500;
+    border: 1px solid rgba(0,0,0,0.1); cursor: pointer;
+    box-shadow: var(--shadow-xs); transition: all 0.15s;
+  }
+  .aa-btn.primary { background: var(--indigo); color: white; border-color: transparent; box-shadow: 0 2px 8px rgba(61,90,241,0.3); }
+
+  /* Kanban in app */
+  .kanban { display: flex; gap: 10px; height: calc(100% - 48px); }
+  .k-column { flex: 1; display: flex; flex-direction: column; gap: 6px; }
+  .k-col-head {
+    display: flex; align-items: center; gap: 6px;
+    padding: 6px 10px; border-radius: 8px;
+    font-size: 11px; font-weight: 600; color: var(--text2);
+    background: rgba(18,18,42,0.04);
+  }
+  .k-col-count {
+    width: 18px; height: 18px; border-radius: 5px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px; font-weight: 700; background: rgba(18,18,42,0.08); color: var(--text3);
+  }
+  .k-task {
+    background: white; border-radius: 10px;
+    padding: 10px 12px;
+    box-shadow: var(--shadow-xs);
+    border: 1px solid rgba(0,0,0,0.04);
+    font-size: 12px; color: var(--text2);
+    cursor: pointer; transition: all 0.15s;
+  }
+  .k-task:hover { box-shadow: var(--shadow-sm); transform: translateY(-1px); }
+  .k-task-title { font-weight: 500; color: var(--text); margin-bottom: 6px; font-size: 12px; }
+  .k-task-tags { display: flex; gap: 4px; flex-wrap: wrap; }
+  .k-tag {
+    font-size: 10px; padding: 2px 7px; border-radius: 4px;
+    font-weight: 500;
+  }
+
+  /* ═══════════════════════════════════════════════════
+     WEAR OS SECTION — Career Intelligence
+  ═══════════════════════════════════════════════════ */
+  #intelligence { background: transparent; }
+  .intel-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
+  .wear-cluster {
+    position: relative; display: flex; flex-wrap: wrap;
+    gap: 16px; justify-content: center; align-items: center;
+  }
+  /* Wear OS watch face inspired dial cards */
+  .wear-card {
+    border-radius: var(--r-2xl);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; position: relative; overflow: hidden;
+    box-shadow: var(--shadow-md);
+  }
+  .wc-lg { width: 180px; height: 180px; padding: 20px; }
+  .wc-sm { width: 130px; height: 130px; padding: 14px; }
+  .wc-dark { background: rgba(18,18,42,0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.1); }
+  .wc-indigo { background: linear-gradient(135deg, #3D5AF1, #6C8EFF); }
+  .wc-coral  { background: linear-gradient(135deg, #FF5757, #FF8A65); }
+  .wc-sage   { background: linear-gradient(135deg, #059669, #34D399); }
+  .wc-amber  { background: linear-gradient(135deg, #D97706, #FBBF24); }
+  .wc-violet { background: linear-gradient(135deg, #7C3AED, #A78BFA); }
+
+  .wc-dial { position: relative; width: 100px; height: 100px; margin-bottom: 8px; }
+  .wc-dial svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .wc-dial-center {
+    position: absolute; top:50%;left:50%;
+    transform: translate(-50%,-50%); text-align: center;
+  }
+  .wc-big { font-family: var(--font-display); font-size: 26px; font-weight: 900; color: white; line-height: 1; }
+  .wc-tiny { font-size: 9px; color: rgba(255,255,255,0.55); text-transform: uppercase; letter-spacing: 0.08em; }
+  .wc-label-main { font-size: 11px; font-weight: 600; color: rgba(255,255,255,0.85); }
+  .wc-label-sub  { font-size: 9px; color: rgba(255,255,255,0.5); margin-top: 2px; }
+
+  .wc-sm .wc-dial { width: 70px; height: 70px; margin-bottom: 6px; }
+  .wc-sm .wc-big { font-size: 18px; }
+
+  /* ═══════════════════════════════════════════════════
+     STATS — animated counters
+  ═══════════════════════════════════════════════════ */
+  #stats-section {
+    padding: 80px 0;
+    background: rgba(18,18,42,0.92);
+    backdrop-filter: blur(20px);
+    border-top: 1px solid rgba(255,255,255,0.06);
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+  .stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 0; text-align: center; }
+  .stat-cell { padding: 0 24px; border-right: 1px solid rgba(255,255,255,0.08); }
+  .stat-cell:last-child { border-right: none; }
+  .stat-n {
+    font-family: var(--font-display); font-size: 52px; font-weight: 900;
+    letter-spacing: -0.04em; line-height: 1; margin-bottom: 8px;
+    background: linear-gradient(135deg, white 0%, rgba(255,255,255,0.5) 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .stat-n .stat-accent { -webkit-text-fill-color: var(--indigo-mid); }
+  .stat-lbl { font-size: 13px; color: rgba(255,255,255,0.45); font-weight: 400; }
+
+  /* ═══════════════════════════════════════════════════
+     RESOURCE FINDER — iOS Search Sheet inspired
+  ═══════════════════════════════════════════════════ */
+  #resources { background: transparent; }
+  .res-sheet {
+    border-radius: var(--r-xl);
+    overflow: hidden;
+    box-shadow: var(--shadow-xl), var(--inner-shadow);
+    max-width: 780px; margin: 0 auto;
+  }
+  .res-search-bar {
+    background: var(--glass-strong);
+    backdrop-filter: blur(40px);
+    border-bottom: 1px solid rgba(0,0,0,0.07);
+    padding: 16px 20px;
+    display: flex; align-items: center; gap: 10px;
+  }
+  .res-icon { font-size: 16px; opacity: 0.4; }
+  .res-input {
+    flex: 1; background: none; border: none; outline: none;
+    font-family: var(--font-body); font-size: 16px;
+    color: var(--text); font-weight: 400;
+  }
+  .res-input::placeholder { color: var(--text3); }
+  .res-pills { display: flex; gap: 6px; }
+  .res-pill {
+    font-size: 12px; padding: 5px 12px; border-radius: var(--r-full);
+    font-weight: 500; border: none; cursor: pointer; transition: all 0.15s;
+  }
+  .res-pill.active { background: var(--indigo); color: white; box-shadow: 0 2px 8px rgba(61,90,241,0.35); }
+  .res-pill:not(.active) { background: rgba(18,18,42,0.07); color: var(--text2); }
+  .res-pill:not(.active):hover { background: rgba(18,18,42,0.12); }
+
+  .res-list { background: white; }
+  .res-row {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px 20px;
+    border-bottom: 1px solid rgba(18,18,42,0.05);
+    transition: background 0.15s; cursor: pointer;
+  }
+  .res-row:hover { background: rgba(61,90,241,0.03); }
+  .res-row:last-child { border-bottom: none; }
+  .res-platform-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; flex-shrink: 0;
+    box-shadow: var(--shadow-xs);
+  }
+  .res-content { flex: 1; }
+  .res-title { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 3px; }
+  .res-meta { display: flex; gap: 10px; font-size: 12px; color: var(--text3); }
+  .res-badge {
+    background: var(--indigo);
+    color: white; font-family: var(--font-mono); font-size: 13px; font-weight: 500;
+    width: 36px; height: 36px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 2px 8px rgba(61,90,241,0.3);
+  }
+  .res-badge.high  { background: var(--sage); box-shadow: 0 2px 8px rgba(5,150,105,0.3); }
+  .res-badge.mid   { background: var(--amber); box-shadow: 0 2px 8px rgba(217,119,6,0.3); }
+  .res-free { background: rgba(5,150,105,0.1); color: var(--sage); font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 4px; }
+
+  /* ═══════════════════════════════════════════════════
+     TESTIMONIALS — Material You card style
+  ═══════════════════════════════════════════════════ */
+  #testimonials { background: transparent; }
+  .testi-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; }
+  .testi-card {
+    padding: 28px; border-radius: var(--r-xl);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
+  }
+  .testi-card:hover { transform: translateY(-6px); }
+  .tc-1 { background: var(--glass-strong); backdrop-filter: blur(24px); border: 1px solid var(--glass-border); box-shadow: var(--shadow-md), var(--inner-shadow); }
+  .tc-2 { background: linear-gradient(145deg, #3D5AF1, #6C8EFF); box-shadow: 0 8px 32px rgba(61,90,241,0.3); }
+  .tc-3 { background: rgba(18,18,42,0.88); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); box-shadow: var(--shadow-lg); }
+  .t-stars { margin-bottom: 14px; font-size: 14px; letter-spacing: 2px; }
+  .t-text { font-size: 14px; line-height: 1.7; margin-bottom: 20px; font-weight: 300; }
+  .t-user { display: flex; align-items: center; gap: 12px; }
+  .t-av {
+    width: 36px; height: 36px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px; font-weight: 700; flex-shrink: 0;
+  }
+  .t-name { font-size: 13px; font-weight: 600; }
+  .t-role { font-size: 12px; opacity: 0.6; }
+
+  /* ═══════════════════════════════════════════════════
+     CTA — visionOS inspired spatial panel
+  ═══════════════════════════════════════════════════ */
+  #cta { padding: 120px 0; }
+  .cta-panel {
+    border-radius: var(--r-2xl);
+    padding: 80px 60px;
+    text-align: center;
+    background: linear-gradient(145deg, rgba(18,18,42,0.92) 0%, rgba(61,90,241,0.5) 100%);
+    backdrop-filter: blur(40px);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: var(--shadow-xl);
+    position: relative; overflow: hidden;
+  }
+  .cta-orb1 { position:absolute;width:500px;height:500px;background:radial-gradient(circle,rgba(61,90,241,0.3),transparent);top:-200px;right:-100px;border-radius:50%; pointer-events:none; }
+  .cta-orb2 { position:absolute;width:400px;height:400px;background:radial-gradient(circle,rgba(139,92,246,0.2),transparent);bottom:-150px;left:-100px;border-radius:50%; pointer-events:none; }
+  .cta-title {
+    font-family: var(--font-display); font-size: clamp(36px,5vw,60px);
+    font-weight: 900; color: white; letter-spacing: -0.04em; line-height: 1.05;
+    margin-bottom: 18px; position: relative;
+  }
+  .cta-title em { font-style: italic; font-weight: 300; color: #A5B4FC; }
+  .cta-sub { font-size: 17px; color: rgba(255,255,255,0.55); margin-bottom: 40px; font-weight: 300; position: relative; }
+  .cta-btns { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; position: relative; }
+  .btn-white { background: white; color: var(--text); box-shadow: var(--shadow-sm); }
+  .btn-white:hover { box-shadow: var(--shadow-md); transform: translateY(-2px) scale(1.02); }
+  .btn-outline-white { background: transparent; color: white; border: 1px solid rgba(255,255,255,0.3); }
+  .btn-outline-white:hover { background: rgba(255,255,255,0.1); transform: translateY(-2px); }
+  .cta-note { font-size: 13px; color: rgba(255,255,255,0.3); margin-top: 20px; position: relative; }
+
+  /* ═══════════════════════════════════════════════════
+     FOOTER
+  ═══════════════════════════════════════════════════ */
+  footer {
+    padding: 60px 0 32px;
+    border-top: 1px solid rgba(18,18,42,0.08);
+  }
+  .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+  .footer-brand p { font-size: 13px; color: var(--text3); line-height: 1.6; max-width: 240px; margin-top: 12px; font-weight: 300; }
+  .footer-col-h { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: 0.12em; color: var(--text3); margin-bottom: 16px; }
+  .footer-links { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+  .footer-links a { font-size: 14px; color: var(--text2); transition: color 0.2s; font-weight: 300; }
+  .footer-links a:hover { color: var(--indigo); }
+  .footer-bottom { border-top: 1px solid rgba(18,18,42,0.07); padding-top: 24px; display: flex; justify-content: space-between; align-items: center; font-size: 13px; color: var(--text3); }
+  .footer-legal { display: flex; gap: 24px; }
+  .footer-legal a { color: var(--text3); transition: color 0.2s; }
+  .footer-legal a:hover { color: var(--text2); }
+
+  /* ═══════════════════════════════════════════════════
+     RESPONSIVE
+  ═══════════════════════════════════════════════════ */
+  @media (max-width: 1024px) {
+    .hero-widgets { display: none; }
+    .bento-grid { grid-template-columns: 1fr 1fr; }
+    .bc-1,.bc-2,.bc-3,.bc-4,.bc-5,.bc-6,.bc-7,.bc-8 { grid-column: span 1; grid-row: span 1; }
+    .preview-layout, .intel-layout { grid-template-columns: 1fr; gap: 40px; }
+    .testi-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr 1fr; }
+    .stats-grid { grid-template-columns: 1fr 1fr; gap: 24px; }
+    .stat-cell { border-right: none; }
+  }
+  @media (max-width: 768px) {
+    .nav-links, .dynamic-island-wrap { display: none; }
+    .bento-grid { grid-template-columns: 1fr; }
+    .footer-grid { grid-template-columns: 1fr; }
+    .dock { gap: 6px; padding: 12px 14px; }
+    .dock-icon { width: 44px; height: 44px; font-size: 20px; }
+    .cta-panel { padding: 48px 28px; }
+  }
+  </style>
+</head>
+<body>
+
+<!-- ─── BACKGROUNDS ─────────────────────────────── -->
+<div class="mesh-bg">
+  <div class="mesh-blob blob1"></div>
+  <div class="mesh-blob blob2"></div>
+  <div class="mesh-blob blob3"></div>
+  <div class="mesh-blob blob4"></div>
+</div>
+<div class="grain"></div>
+
+<!-- ─── DYNAMIC ISLAND ──────────────────────────── -->
+<div class="dynamic-island-wrap">
+  <div class="dynamic-island">
+    <div class="di-live-dot"></div>
+    <span class="di-text">Job Market: <span class="di-highlight">UI/UX +28%</span></span>
+    <div class="di-divider"></div>
+    <span class="di-metric">Your score: <span>92/100</span></span>
+    <div class="di-divider"></div>
+    <span class="di-metric">Tasks due: <span>3</span></span>
+  </div>
+</div>
+
+<!-- ─── NAV ─────────────────────────────────────── -->
+<nav id="navbar">
+  <div class="nav-inner">
+    <a href="#" class="logo">
+      <div class="logo-gem">
+        <svg viewBox="0 0 14 14" fill="none">
+          <path d="M7 1L13 4.5V10.5L7 14L1 10.5V4.5L7 1Z" fill="white" opacity="0.9"/>
+          <path d="M7 4L10 5.75V9.25L7 11L4 9.25V5.75L7 4Z" fill="white" opacity="0.3"/>
+        </svg>
+      </div>
+      <span class="logo-name">Sol<em>vo</em></span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#features">Features</a></li>
+      <li><a href="#dashboard-preview">Dashboard</a></li>
+      <li><a href="#intelligence">Career Intel</a></li>
+      <li><a href="#resources">Resources</a></li>
+      <li><a href="#testimonials">Reviews</a></li>
+    </ul>
+    <div class="nav-right">
+      <button class="btn btn-ghost">Sign In</button>
+      <button class="btn btn-primary">Get Started Free</button>
+    </div>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════════════ -->
+<section id="hero">
+  <div class="hero-container">
+    <!-- Text left -->
+    <div style="max-width:560px;position:relative;z-index:2;">
+      <div class="hero-eyebrow">
+        <span class="eyebrow-dot"></span>
+        Your Career Operating System — Now in Early Access
+      </div>
+      <h1 class="hero-headline">
+        Think it.<br>
+        <span class="serif-italic">Plan it.</span><br>
+        Build it.
+      </h1>
+      <p class="hero-sub">
+        SOLVO is the world's first career OS — psychometric intelligence, real-time market data, curated learning paths, and a productivity dashboard that's ready to use the moment you sign up.
+      </p>
+      <div class="hero-actions">
+        <button class="btn btn-indigo btn-lg">Start for Free →</button>
+        <button class="btn btn-ghost btn-lg">Watch Demo</button>
+      </div>
+      <div class="trust-bar">
+        <div class="trust-avatars">
+          <div class="trust-av" style="background:linear-gradient(135deg,#3D5AF1,#6C8EFF)">P</div>
+          <div class="trust-av" style="background:linear-gradient(135deg,#FF5757,#FF8A65)">A</div>
+          <div class="trust-av" style="background:linear-gradient(135deg,#059669,#34D399)">S</div>
+          <div class="trust-av" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)">R</div>
+          <div class="trust-av" style="background:rgba(18,18,42,0.12)">+</div>
+        </div>
+        <span class="trust-text">Trusted by <strong>2,400+</strong> early users</span>
+        <div class="trust-divider"></div>
+        <div class="trust-rating">
+          <span class="stars-row">★★★★★</span>
+          <span>4.9/5 avg rating</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- iOS Widget Grid (right) -->
+    <div class="hero-widgets">
+
+      <!-- Career Match — indigo -->
+      <div class="widget w-indigo">
+        <div class="w-label light-text">Career Match</div>
+        <div class="ring-widget" style="padding:0">
+          <div class="ring-stack" style="width:90px;height:90px">
+            <svg viewBox="0 0 90 90">
+              <circle cx="45" cy="45" r="38" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="7"/>
+              <circle cx="45" cy="45" r="38" fill="none" stroke="white" stroke-width="7" stroke-linecap="round" stroke-dasharray="238.76" stroke-dashoffset="19" opacity="0.9"/>
+            </svg>
+            <div class="ring-center">
+              <div class="ring-num" style="color:white;font-size:20px;font-family:var(--font-display);font-weight:900">92%</div>
+            </div>
+          </div>
+        </div>
+        <div class="w-sub light" style="margin-top:8px;font-weight:500">UI/UX Design</div>
+      </div>
+
+      <!-- Kanban — dark -->
+      <div class="widget w-dark w-tall">
+        <div class="w-label light-text">This Week's Sprint</div>
+        <div class="kanban-mini">
+          <div class="kb-item"><div class="kb-dot" style="background:#A78BFA"></div>Figma Deep Dive</div>
+          <div class="kb-item"><div class="kb-dot" style="background:#FBBF24"></div>User Research</div>
+          <div class="kb-item" style="opacity:0.5;text-decoration:line-through"><div class="kb-dot" style="background:#34D399"></div>Design Thinking</div>
+          <div class="kb-item" style="opacity:0.5;text-decoration:line-through"><div class="kb-dot" style="background:#34D399"></div>Wireframing</div>
+        </div>
+        <div style="margin-top:14px;font-family:var(--font-mono);font-size:10px;color:rgba(255,255,255,0.4)">2 of 4 done this sprint</div>
+        <div class="mini-bar-track"><div class="mini-bar-fill" style="width:50%"></div></div>
+      </div>
+
+      <!-- Personality — glass -->
+      <div class="widget w-glass">
+        <div class="w-label dark-text">Big Five Profile</div>
+        <div class="trait-mini">
+          <div class="trait-row"><span class="trait-name">Openness</span><div class="trait-bar-bg"><div class="trait-bar-fill" style="width:88%;background:var(--indigo)"></div></div><span class="trait-score">88</span></div>
+          <div class="trait-row"><span class="trait-name">Conscient.</span><div class="trait-bar-bg"><div class="trait-bar-fill" style="width:76%;background:var(--sage)"></div></div><span class="trait-score">76</span></div>
+          <div class="trait-row"><span class="trait-name">Extroversion</span><div class="trait-bar-bg"><div class="trait-bar-fill" style="width:54%;background:var(--violet)"></div></div><span class="trait-score">54</span></div>
+          <div class="trait-row"><span class="trait-name">Agreeabl.</span><div class="trait-bar-bg"><div class="trait-bar-fill" style="width:70%;background:var(--amber)"></div></div><span class="trait-score">70</span></div>
+          <div class="trait-row"><span class="trait-name">Neuroticism</span><div class="trait-bar-bg"><div class="trait-bar-fill" style="width:32%;background:var(--coral)"></div></div><span class="trait-score">32</span></div>
+        </div>
+      </div>
+
+      <!-- Job Market — coral -->
+      <div class="widget w-coral">
+        <div class="w-label light-text">Top Role Demand</div>
+        <div class="w-val light" style="font-size:32px">+28%</div>
+        <div class="w-sub light">UI/UX Designer YoY</div>
+        <div style="margin-top:12px;display:flex;gap:5px">
+          <div style="flex:1;height:24px;background:rgba(255,255,255,0.2);border-radius:4px;display:flex;align-items:flex-end;padding-bottom:2px;justify-content:center"><div style="width:60%;height:60%;background:rgba(255,255,255,0.6);border-radius:2px"></div></div>
+          <div style="flex:1;height:24px;background:rgba(255,255,255,0.2);border-radius:4px;display:flex;align-items:flex-end;padding-bottom:2px;justify-content:center"><div style="width:60%;height:75%;background:rgba(255,255,255,0.6);border-radius:2px"></div></div>
+          <div style="flex:1;height:24px;background:rgba(255,255,255,0.2);border-radius:4px;display:flex;align-items:flex-end;padding-bottom:2px;justify-content:center"><div style="width:60%;height:85%;background:rgba(255,255,255,0.6);border-radius:2px"></div></div>
+          <div style="flex:1;height:24px;background:rgba(255,255,255,0.2);border-radius:4px;display:flex;align-items:flex-end;padding-bottom:2px;justify-content:center"><div style="width:60%;height:100%;background:white;border-radius:2px"></div></div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     APP DOCK
+═══════════════════════════════════════════════════ -->
+<div class="dock-section container">
+  <div class="dock-label">Your career tools, all in one OS</div>
+  <div class="dock-wrap">
+    <div class="dock">
+      <div class="dock-item">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#3D5AF1,#6C8EFF)">🧠</div>
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Psychometric Test</div>
+      </div>
+      <div class="dock-item">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#FF5757,#FF8A65)">🎯</div>
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Aptitude Test</div>
+      </div>
+      <div class="dock-item">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)">🗺️</div>
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Career Roadmaps</div>
+      </div>
+      <div class="dock-item">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#059669,#34D399)">📊</div>
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Career Intelligence</div>
+      </div>
+      <div class="dock-item">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#D97706,#FBBF24)">🔍</div>
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Resource Finder</div>
+      </div>
+      <div class="dock-item">
+        <div class="dock-icon" style="background:linear-gradient(135deg,#1A1A2E,#3D5AF1)">⚡</div>
+        <div class="dock-dot"></div>
+        <div class="dock-tooltip">Productivity Dashboard</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     BENTO GRID FEATURES
+═══════════════════════════════════════════════════ -->
+<section id="features" class="section">
+  <div class="container">
+    <div class="section-header reveal">
+      <div class="section-tag">Platform Features</div>
+      <h2 class="section-title">Every tool you need.<br><em>Beautifully unified.</em></h2>
+      <p class="section-sub">Six precision-built modules that take you from uncertain to unstoppable — all working together, all talking to each other.</p>
+    </div>
+
+    <div class="bento-grid reveal">
+
+      <!-- BIG CARD: Psychometric — indigo -->
+      <div class="bento-card bc-indigo bc-1">
+        <div class="bc-orb" style="width:300px;height:300px;background:radial-gradient(circle,rgba(255,255,255,0.1),transparent);top:-100px;right:-80px;"></div>
+        <div class="bc-chip bc-chip-light">01 · Psychometric Engine</div>
+        <div class="bc-title light" style="font-size:28px">Know who<br>you are<br>scientifically.</div>
+        <p class="bc-body light" style="margin-top:10px">Big Five personality assessment — 50 calibrated questions, weighted scoring, and a live radar chart. Rooted in 40 years of personality science.</p>
+        <div class="bento-ring-grid" style="margin-top:20px">
+          <div class="bento-ring">
+            <svg viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+              <circle cx="35" cy="35" r="28" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="21" opacity="0.9"/>
+            </svg>
+            <div class="bento-ring-label">Openness</div>
+          </div>
+          <div class="bento-ring">
+            <svg viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="42"/>
+            </svg>
+            <div class="bento-ring-label">Conscient.</div>
+          </div>
+          <div class="bento-ring">
+            <svg viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="79"/>
+            </svg>
+            <div class="bento-ring-label">Extrovert.</div>
+          </div>
+          <div class="bento-ring">
+            <svg viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="53"/>
+            </svg>
+            <div class="bento-ring-label">Agreeable.</div>
+          </div>
+          <div class="bento-ring">
+            <svg viewBox="0 0 70 70">
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+              <circle cx="35" cy="35" r="28" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="5" stroke-linecap="round" stroke-dasharray="175.9" stroke-dashoffset="120"/>
+            </svg>
+            <div class="bento-ring-label">Neuroticism</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CAT Aptitude — dark -->
+      <div class="bento-card bc-dark bc-2">
+        <div class="bc-chip bc-chip-light">02 · Aptitude Test</div>
+        <div class="bc-num light">30<span style="font-size:32px;opacity:0.4">Q</span></div>
+        <div class="bc-title light" style="font-size:20px">CAT-style aptitude.<br>Instant results.</div>
+        <p class="bc-body light" style="font-size:13px">Numerical, Creative, and Verbal reasoning — scored and categorized instantly.</p>
+        <div class="priority-tags">
+          <div class="p-tag" style="background:rgba(61,90,241,0.2);color:#A5B4FC">📐 Numerical</div>
+          <div class="p-tag" style="background:rgba(255,87,87,0.15);color:#FCA5A5">🎨 Creative</div>
+          <div class="p-tag" style="background:rgba(52,211,153,0.15);color:#6EE7B7">📝 Verbal</div>
+        </div>
+      </div>
+
+      <!-- Roadmap — sage -->
+      <div class="bento-card bc-sage bc-3">
+        <div class="bc-chip bc-chip-light">03 · Roadmaps</div>
+        <div class="bc-title light" style="font-size:20px">Your path.<br>Visualised.</div>
+        <p class="bc-body light" style="font-size:13px;margin-top:8px">Interactive React Flow roadmaps personalised to your personality profile. Like roadmap.sh but built for <em>you</em>.</p>
+        <div style="margin-top:14px;display:flex;flex-direction:column;gap:5px">
+          <div style="height:6px;border-radius:3px;background:rgba(255,255,255,0.9);width:100%"></div>
+          <div style="height:6px;border-radius:3px;background:rgba(255,255,255,0.5);width:72%"></div>
+          <div style="height:6px;border-radius:3px;background:rgba(255,255,255,0.3);width:45%"></div>
+        </div>
+      </div>
+
+      <!-- Job Intelligence — glass -->
+      <div class="bento-card bc-glass bc-4">
+        <div class="bc-chip bc-chip-dark">04 · Career Intelligence</div>
+        <div class="bc-title dark" style="font-size:20px">Real-time job market data.</div>
+        <!-- Monday.com-style status rows -->
+        <div style="margin-top:16px;display:flex;flex-direction:column;gap:8px">
+          <div class="status-row">
+            <span class="status-name dark" style="font-size:12px;color:var(--text)">UI/UX Designer</span>
+            <div class="status-dots">
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+            </div>
+          </div>
+          <div class="status-row">
+            <span class="status-name dark" style="font-size:12px;color:var(--text)">Data Scientist</span>
+            <div class="status-dots">
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+            </div>
+          </div>
+          <div class="status-row">
+            <span class="status-name dark" style="font-size:12px;color:var(--text)">Product Manager</span>
+            <div class="status-dots">
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:rgba(18,18,42,0.1)"></div>
+            </div>
+          </div>
+          <div class="status-row">
+            <span class="status-name dark" style="font-size:12px;color:var(--text)">DevOps / SRE</span>
+            <div class="status-dots">
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+              <div class="s-dot" style="background:#059669"></div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:10px;font-family:var(--font-mono);font-size:10px;color:var(--text3)">demand score ▶ 4 = very high · 3 = high · 2 = medium</div>
+      </div>
+
+      <!-- Resource Finder — amber -->
+      <div class="bento-card bc-amber bc-5">
+        <div class="bc-chip bc-chip-light">05 · Resource Finder</div>
+        <div class="bc-num light" style="font-size:52px">500<span style="font-size:24px;opacity:0.5">+</span></div>
+        <div class="bc-title light" style="font-size:18px">Vetted resources.</div>
+        <p class="bc-body light" style="font-size:12px">YouTube · Coursera · Udemy · NPTEL · Great Learning</p>
+      </div>
+
+      <!-- Dashboard — violet -->
+      <div class="bento-card bc-violet bc-6">
+        <div class="bc-chip bc-chip-light">06 · Productivity Dashboard</div>
+        <div class="bc-title light" style="font-size:24px">Like Notion.<br>But ready on<br>day one.</div>
+        <p class="bc-body light" style="margin-top:10px">Kanban, SMART goals, OKRs, sprints, charts — all pre-filled. Based on your roadmap and career goals. Inspired by monday.com and ClickUp, built for individuals.</p>
+        <div style="margin-top:20px;display:flex;gap:8px;flex-wrap:wrap">
+          <span style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500">Kanban</span>
+          <span style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500">SMART Goals</span>
+          <span style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500">OKRs</span>
+          <span style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500">Sprints</span>
+          <span style="background:rgba(255,255,255,0.15);color:rgba(255,255,255,0.8);font-size:11px;padding:4px 10px;border-radius:20px;font-weight:500">Charts</span>
+        </div>
+      </div>
+
+      <!-- Time Machine — coral -->
+      <div class="bento-card bc-coral bc-7">
+        <div class="bc-orb" style="width:200px;height:200px;background:radial-gradient(circle,rgba(255,255,255,0.15),transparent);bottom:-60px;right:-60px;"></div>
+        <div class="bc-chip bc-chip-light">⏰ Time Machine™</div>
+        <div class="bc-title light" style="font-size:22px">See where<br>skills are<br>headed.</div>
+        <p class="bc-body light" style="font-size:13px;margin-top:8px">Trend forecasts for 120+ roles and 200+ skills. Know what to learn before everyone else does. Think O*NET meets LinkedIn Insights.</p>
+      </div>
+
+      <!-- Premium pill — warm -->
+      <div class="bento-card bc-warm bc-8">
+        <div class="bc-chip bc-chip-indigo">Premium</div>
+        <div style="font-family:var(--font-display);font-size:48px;font-weight:900;color:var(--text);letter-spacing:-0.04em;line-height:1">₹99</div>
+        <div style="font-size:14px;color:var(--text2);margin-top:4px;font-weight:300">One-time unlock.<br>No subscription.</div>
+        <div style="margin-top:16px">
+          <button class="btn btn-indigo" style="font-size:13px;padding:9px 18px;border-radius:var(--r-full)">Unlock Premium →</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     STATS
+═══════════════════════════════════════════════════ -->
+<section id="stats-section">
+  <div class="container">
+    <div class="stats-grid">
+      <div class="stat-cell reveal">
+        <div class="stat-n"><span id="s1">8</span><span class="stat-accent">+</span></div>
+        <div class="stat-lbl">Integrated career tools</div>
+      </div>
+      <div class="stat-cell reveal delay-1">
+        <div class="stat-n"><span id="s2">500</span><span style="font-size:28px;opacity:0.4">+</span></div>
+        <div class="stat-lbl">Curated learning resources</div>
+      </div>
+      <div class="stat-cell reveal delay-2">
+        <div class="stat-n"><span id="s3">120</span><span style="font-size:28px;opacity:0.4">+</span></div>
+        <div class="stat-lbl">Job roles tracked live</div>
+      </div>
+      <div class="stat-cell reveal delay-3">
+        <div class="stat-n"><span style="-webkit-text-fill-color:var(--amber)">₹99</span></div>
+        <div class="stat-lbl">One-time premium price</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     macOS Dashboard Preview
+═══════════════════════════════════════════════════ -->
+<section id="dashboard-preview" class="section">
+  <div class="container">
+    <div class="preview-layout">
+      <div class="reveal">
+        <div class="section-tag">Productivity Dashboard</div>
+        <h2 class="section-title">Built like a<br>professional work OS.<br><em>For individuals.</em></h2>
+        <p class="section-sub" style="margin-top:16px">We took everything great about monday.com and ClickUp — then stripped away the corporate overhead and rebuilt it for one person: you. Every task, goal, and milestone pre-loaded based on your career path.</p>
+        <ul class="preview-list">
+          <li>
+            <div class="prev-icon" style="background:linear-gradient(135deg,#3D5AF1,#6C8EFF)">📋</div>
+            <div><strong>Kanban Board</strong> — roadmap milestones auto-loaded as swimlane tasks across To Do / In Progress / Done</div>
+          </li>
+          <li>
+            <div class="prev-icon" style="background:linear-gradient(135deg,#D97706,#FBBF24)">🎯</div>
+            <div><strong>SMART Goal Tracker</strong> — weekly, monthly, and quarterly goals auto-generated from your career path</div>
+          </li>
+          <li>
+            <div class="prev-icon" style="background:linear-gradient(135deg,#7C3AED,#A78BFA)">⚡</div>
+            <div><strong>Agile Sprint Planner</strong> — velocity charts and retrospective prompts, like a startup in your pocket</div>
+          </li>
+          <li>
+            <div class="prev-icon" style="background:linear-gradient(135deg,#059669,#34D399)">📈</div>
+            <div><strong>Live Performance Charts</strong> — skill progress, streak tracking, and weekly activity sparklines</div>
+          </li>
+        </ul>
+      </div>
+      <div class="reveal delay-1">
+        <div class="macos-window">
+          <div class="macos-titlebar">
+            <div class="traffic-lights">
+              <div class="tl tl-red"></div>
+              <div class="tl tl-amber"></div>
+              <div class="tl tl-green"></div>
+            </div>
+            <div class="titlebar-title">SOLVO — My Dashboard</div>
+            <div class="titlebar-controls">
+              <button class="tc">Goals</button>
+              <button class="tc active">Board</button>
+              <button class="tc">Stats</button>
+            </div>
+          </div>
+          <div class="app-body">
+            <!-- Sidebar -->
+            <div class="app-sidebar">
+              <div class="app-section-label">Workspace</div>
+              <div class="sb-item active"><span class="sb-icon">📋</span> Sprint Board</div>
+              <div class="sb-item"><span class="sb-icon">🎯</span> Goals</div>
+              <div class="sb-item"><span class="sb-icon">📈</span> Progress</div>
+              <div class="app-section-label">Career</div>
+              <div class="sb-item"><span class="sb-icon">🗺️</span> My Roadmap</div>
+              <div class="sb-item"><span class="sb-icon">🧠</span> Psych Profile</div>
+              <div class="sb-item"><span class="sb-icon">📊</span> Market Intel</div>
+              <div class="app-section-label">Resources</div>
+              <div class="sb-item"><span class="sb-icon">🔍</span> Find Resources</div>
+              <div class="sb-item"><span class="sb-icon">📚</span> Saved</div>
+            </div>
+            <!-- Main -->
+            <div class="app-main">
+              <div class="app-header">
+                <div class="app-title">Sprint 3 — UI/UX Track</div>
+                <div class="app-actions">
+                  <button class="aa-btn">Filter</button>
+                  <button class="aa-btn">Group by</button>
+                  <button class="aa-btn primary">+ Add Task</button>
+                </div>
+              </div>
+              <div class="kanban">
+                <!-- To Do -->
+                <div class="k-column">
+                  <div class="k-col-head">To Do <div class="k-col-count">3</div></div>
+                  <div class="k-task">
+                    <div class="k-task-title">Typography & Colour Theory</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(61,90,241,0.1);color:var(--indigo)">Learning</span><span class="k-tag" style="background:rgba(217,119,6,0.1);color:var(--amber)">3h</span></div>
+                  </div>
+                  <div class="k-task">
+                    <div class="k-task-title">Usability Testing</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(61,90,241,0.1);color:var(--indigo)">Learning</span></div>
+                  </div>
+                  <div class="k-task">
+                    <div class="k-task-title">Case Study #1</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(124,58,237,0.1);color:var(--violet)">Milestone</span></div>
+                  </div>
+                </div>
+                <!-- In Progress -->
+                <div class="k-column">
+                  <div class="k-col-head">In Progress <div class="k-col-count" style="background:rgba(217,119,6,0.15);color:var(--amber)">2</div></div>
+                  <div class="k-task" style="border-left:2px solid var(--indigo)">
+                    <div class="k-task-title">Figma Advanced</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(61,90,241,0.1);color:var(--indigo)">In Progress</span><span class="k-tag" style="background:rgba(217,119,6,0.1);color:var(--amber)">6h</span></div>
+                  </div>
+                  <div class="k-task" style="border-left:2px solid var(--violet)">
+                    <div class="k-task-title">User Research Methods</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(124,58,237,0.1);color:var(--violet)">Reading</span></div>
+                  </div>
+                </div>
+                <!-- Done -->
+                <div class="k-column">
+                  <div class="k-col-head">Done <div class="k-col-count" style="background:rgba(5,150,105,0.15);color:var(--sage)">5</div></div>
+                  <div class="k-task" style="opacity:0.6">
+                    <div class="k-task-title">Design Thinking</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(5,150,105,0.1);color:var(--sage)">✓ Done</span></div>
+                  </div>
+                  <div class="k-task" style="opacity:0.6">
+                    <div class="k-task-title">Figma Essentials</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(5,150,105,0.1);color:var(--sage)">✓ Done</span></div>
+                  </div>
+                  <div class="k-task" style="opacity:0.6">
+                    <div class="k-task-title">Wireframing</div>
+                    <div class="k-task-tags"><span class="k-tag" style="background:rgba(5,150,105,0.1);color:var(--sage)">✓ Done</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     WEAR OS — Career Intelligence Dials
+═══════════════════════════════════════════════════ -->
+<section id="intelligence" class="section">
+  <div class="container">
+    <div class="intel-layout">
+      <div class="reveal">
+        <div class="section-tag">Career Intelligence</div>
+        <h2 class="section-title">Data-driven decisions,<br><em>not gut feel.</em></h2>
+        <p class="section-sub">120+ roles. 200+ skills. Live demand signals, salary intelligence, and a Time Machine™ that shows where the market is heading — not just where it is today.</p>
+        <div style="margin-top:32px;display:flex;flex-direction:column;gap:14px">
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:var(--r-lg);background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--glass-border);box-shadow:var(--shadow-sm)">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(61,90,241,0.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📊</div>
+            <div>
+              <div style="font-weight:600;font-size:14px">O*NET-style database</div>
+              <div style="font-size:13px;color:var(--text3);font-weight:300">Complete role taxonomies, required skills, and education pathways — rebuilt for India</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:var(--r-lg);background:var(--glass);backdrop-filter:blur(20px);border:1px solid var(--glass-border);box-shadow:var(--shadow-sm)">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(5,150,105,0.1);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">📈</div>
+            <div>
+              <div style="font-weight:600;font-size:14px">LinkedIn-style job insights</div>
+              <div style="font-size:13px;color:var(--text3);font-weight:300">Hiring velocity, top hiring companies, salary bands by city and experience level</div>
+            </div>
+          </div>
+          <div style="display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:var(--r-lg);background:linear-gradient(135deg,rgba(61,90,241,0.08),rgba(124,58,237,0.05));border:1px solid rgba(61,90,241,0.15);box-shadow:var(--shadow-sm)">
+            <div style="width:36px;height:36px;border-radius:10px;background:rgba(61,90,241,0.12);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0">⏰</div>
+            <div>
+              <div style="font-weight:600;font-size:14px;color:var(--indigo)">Job Market Time Machine™</div>
+              <div style="font-size:13px;color:var(--text2);font-weight:300">3-year demand forecasts — know what to learn before the market shifts</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Wear OS dials cluster -->
+      <div class="wear-cluster reveal delay-2">
+        <!-- Large center dial -->
+        <div class="wear-card wc-lg wc-indigo" style="position:relative">
+          <div class="wc-dial">
+            <svg viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="7"/>
+              <circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,0.8)" stroke-width="7" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="26" opacity="0.9"/>
+            </svg>
+            <div class="wc-dial-center"><div class="wc-big">90%</div><div class="wc-tiny">demand</div></div>
+          </div>
+          <div class="wc-label-main">Data Science</div>
+          <div class="wc-label-sub">+34% growth YoY</div>
+        </div>
+
+        <!-- Small dials -->
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="wear-card wc-sm wc-sage">
+            <div class="wc-dial" style="width:60px;height:60px">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+                <circle cx="30" cy="30" r="25" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="31" opacity="0.9"/>
+              </svg>
+              <div class="wc-dial-center"><div class="wc-big">80%</div></div>
+            </div>
+            <div class="wc-label-main" style="font-size:10px">DevOps</div>
+          </div>
+          <div class="wear-card wc-sm wc-amber">
+            <div class="wc-dial" style="width:60px;height:60px">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+                <circle cx="30" cy="30" r="25" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="47" opacity="0.9"/>
+              </svg>
+              <div class="wc-dial-center"><div class="wc-big">70%</div></div>
+            </div>
+            <div class="wc-label-main" style="font-size:10px">Product Mgmt</div>
+          </div>
+        </div>
+
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="wear-card wc-sm wc-coral">
+            <div class="wc-dial" style="width:60px;height:60px">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+                <circle cx="30" cy="30" r="25" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="22" opacity="0.9"/>
+              </svg>
+              <div class="wc-dial-center"><div class="wc-big">86%</div></div>
+            </div>
+            <div class="wc-label-main" style="font-size:10px">UI/UX Design</div>
+          </div>
+          <div class="wear-card wc-sm wc-violet">
+            <div class="wc-dial" style="width:60px;height:60px">
+              <svg viewBox="0 0 60 60">
+                <circle cx="30" cy="30" r="25" fill="none" stroke="rgba(255,255,255,0.15)" stroke-width="5"/>
+                <circle cx="30" cy="30" r="25" fill="none" stroke="white" stroke-width="5" stroke-linecap="round" stroke-dasharray="157.1" stroke-dashoffset="63" opacity="0.9"/>
+              </svg>
+              <div class="wc-dial-center"><div class="wc-big">60%</div></div>
+            </div>
+            <div class="wc-label-main" style="font-size:10px">Full-Stack Eng.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     RESOURCE FINDER
+═══════════════════════════════════════════════════ -->
+<section id="resources" class="section">
+  <div class="container">
+    <div class="section-header center reveal">
+      <div class="section-tag">Resource Finder</div>
+      <h2 class="section-title">Stop Googling.<br>Start <em>finding.</em></h2>
+      <p class="section-sub">Search 500+ vetted resources. Every result is scored for relevance so the best option is always at the top — not buried on page 4.</p>
+    </div>
+    <div class="res-sheet glass-strong reveal">
+      <div class="res-search-bar">
+        <span class="res-icon">🔍</span>
+        <input class="res-input" type="text" value="Figma for UI/UX — Beginners" readonly/>
+        <div class="res-pills">
+          <button class="res-pill active">Free only</button>
+          <button class="res-pill active">Beginner</button>
+          <button class="res-pill">Video</button>
+        </div>
+      </div>
+      <div class="res-list">
+        <div class="res-row">
+          <div class="res-platform-icon" style="background:#FFF0F0">▶️</div>
+          <div class="res-content">
+            <div class="res-title">Figma UI Design Tutorial — Full Course for Beginners</div>
+            <div class="res-meta"><span>YouTube</span><span>·</span><span class="res-free">FREE</span><span>·</span><span>6.5 hrs</span><span>·</span><span>⭐ 4.9 · 2.1M views</span></div>
+          </div>
+          <div class="res-badge high">98</div>
+        </div>
+        <div class="res-row">
+          <div class="res-platform-icon" style="background:#F0F4FF">📘</div>
+          <div class="res-content">
+            <div class="res-title">UI/UX Design Bootcamp with Figma — Zero to Hero</div>
+            <div class="res-meta"><span>Coursera</span><span>·</span><span class="res-free">FREE AUDIT</span><span>·</span><span>8 hrs</span><span>·</span><span>⭐ 4.8 · Univ. of Michigan</span></div>
+          </div>
+          <div class="res-badge high">94</div>
+        </div>
+        <div class="res-row">
+          <div class="res-platform-icon" style="background:#FFF8EC">🎓</div>
+          <div class="res-content">
+            <div class="res-title">Figma & UX Fundamentals — Great Learning Free Path</div>
+            <div class="res-meta"><span>Great Learning</span><span>·</span><span class="res-free">FREE</span><span>·</span><span>4 hrs</span><span>·</span><span>Certificate included</span></div>
+          </div>
+          <div class="res-badge">91</div>
+        </div>
+        <div class="res-row" style="opacity:0.55">
+          <div class="res-platform-icon" style="background:#F5F0FF">🎯</div>
+          <div class="res-content">
+            <div class="res-title">Complete Figma Masterclass — Beginner to Advanced</div>
+            <div class="res-meta"><span>Udemy</span><span>·</span><span style="color:var(--amber);font-size:11px;font-weight:600">₹499</span><span>·</span><span>12 hrs</span><span>·</span><span>⭐ 4.9 · Bestseller</span></div>
+          </div>
+          <div class="res-badge mid">89</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     TESTIMONIALS
+═══════════════════════════════════════════════════ -->
+<section id="testimonials" class="section">
+  <div class="container">
+    <div class="section-header center reveal">
+      <div class="section-tag">Early Users</div>
+      <h2 class="section-title">Built for people<br><em>serious about growth.</em></h2>
+    </div>
+    <div class="testi-grid reveal">
+      <div class="testi-card tc-1">
+        <div class="t-stars" style="color:var(--amber)">★★★★★</div>
+        <p class="t-text" style="color:var(--text2)">"I've tried Mindler, iDreamCareer, and a dozen Notion templates. Nothing connected 'what should I do' with 'how do I do it' and 'am I on track' in one place. SOLVO is the first that does all three — and the dashboard was ready to use the moment I signed up."</p>
+        <div class="t-user">
+          <div class="t-av" style="background:linear-gradient(135deg,#3D5AF1,#6C8EFF);color:white">P</div>
+          <div>
+            <div class="t-name" style="color:var(--text)">Priya Mehta</div>
+            <div class="t-role" style="color:var(--text3)">B.Tech CSE · IIT Bombay</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card tc-2">
+        <div class="t-stars" style="color:rgba(255,255,255,0.6)">★★★★★</div>
+        <p class="t-text" style="color:rgba(255,255,255,0.75)">"The pre-filled Kanban board saved me 6 hours of setup. I opened the dashboard and it already had my roadmap broken into tasks. The Time Machine helped me pivot from Android to Flutter at exactly the right moment."</p>
+        <div class="t-user">
+          <div class="t-av" style="background:rgba(255,255,255,0.2);color:white">A</div>
+          <div>
+            <div class="t-name" style="color:white">Arjun Sharma</div>
+            <div class="t-role" style="color:rgba(255,255,255,0.5)">Junior Developer · Pune</div>
+          </div>
+        </div>
+      </div>
+      <div class="testi-card tc-3">
+        <div class="t-stars" style="color:var(--amber)">★★★★★</div>
+        <p class="t-text" style="color:rgba(255,255,255,0.65)">"The resource finder is genuinely brilliant. I typed 'learn SQL for data science' and had a ranked list of free resources instantly. The relevance scores are accurate. Recommending this to every student I mentor."</p>
+        <div class="t-user">
+          <div class="t-av" style="background:linear-gradient(135deg,#059669,#34D399);color:white">S</div>
+          <div>
+            <div class="t-name" style="color:rgba(255,255,255,0.9)">Sneha Iyer</div>
+            <div class="t-role" style="color:rgba(255,255,255,0.4)">Career Counsellor · Bangalore</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     CTA
+═══════════════════════════════════════════════════ -->
+<section id="cta" class="section">
+  <div class="container">
+    <div class="cta-panel reveal">
+      <div class="cta-orb1"></div>
+      <div class="cta-orb2"></div>
+      <div class="section-tag" style="color:rgba(255,255,255,0.35);justify-content:center;margin-bottom:20px">
+        <span style="color:rgba(255,255,255,0.35)">○</span> Start Today
+      </div>
+      <h2 class="cta-title">Your career deserves<br>a <em>system</em>, not a spreadsheet.</h2>
+      <p class="cta-sub">Join 2,400+ students and professionals building their career with data, direction, and discipline.</p>
+      <div class="cta-btns">
+        <button class="btn btn-white btn-lg">Create Free Account →</button>
+        <button class="btn btn-outline-white btn-lg">View Live Demo</button>
+      </div>
+      <p class="cta-note">Free forever · No credit card · Premium unlock at just ₹99</p>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════════════
+     FOOTER
+═══════════════════════════════════════════════════ -->
+<footer>
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <a href="#" class="logo" style="text-decoration:none">
+          <div class="logo-gem">
+            <svg viewBox="0 0 14 14" fill="none"><path d="M7 1L13 4.5V10.5L7 14L1 10.5V4.5L7 1Z" fill="white" opacity="0.9"/><path d="M7 4L10 5.75V9.25L7 11L4 9.25V5.75L7 4Z" fill="white" opacity="0.3"/></svg>
+          </div>
+          <span class="logo-name">Sol<em>vo</em></span>
+        </a>
+        <p>Your all-in-one career operating system. Built in India 🇮🇳 for the world's most ambitious learners.</p>
+      </div>
+      <div>
+        <div class="footer-col-h">Platform</div>
+        <ul class="footer-links">
+          <li><a href="#">Assessments</a></li>
+          <li><a href="#">Career Roadmaps</a></li>
+          <li><a href="#">Job Market Data</a></li>
+          <li><a href="#">Resource Finder</a></li>
+          <li><a href="#">Dashboard</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-h">Compare Us</div>
+        <ul class="footer-links">
+          <li><a href="#">vs Mindler</a></li>
+          <li><a href="#">vs iDreamCareer</a></li>
+          <li><a href="#">vs roadmap.sh</a></li>
+          <li><a href="#">vs Notion</a></li>
+          <li><a href="#">vs monday.com</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-h">Company</div>
+        <ul class="footer-links">
+          <li><a href="#">About</a></li>
+          <li><a href="#">Blog</a></li>
+          <li><a href="#">Changelog</a></li>
+          <li><a href="#">Contact</a></li>
+          <li><a href="#">Pricing</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2025 SOLVO Technologies Pvt. Ltd.</span>
+      <div class="footer-legal">
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+        <a href="#">Refund Policy</a>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════════════
+     JAVASCRIPT
+═══════════════════════════════════════════════════ -->
+<script>
+  // ── Nav scroll ───────────────────────────────────
+  const nav = document.getElementById('navbar');
+  window.addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30));
+
+  // ── Scroll reveal ────────────────────────────────
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // ── Widget parallax on hero ──────────────────────
+  window.addEventListener('scroll', () => {
+    const widgets = document.querySelector('.hero-widgets');
+    if (widgets) { widgets.style.transform = `translateY(calc(-50% + ${scrollY * 0.12}px))`; }
+  });
+
+  // ── Dock magnify effect ──────────────────────────
+  document.querySelectorAll('.dock-item').forEach((item, i, arr) => {
+    item.addEventListener('mouseenter', () => {
+      arr.forEach((other, j) => {
+        const dist = Math.abs(i - j);
+        const scale = dist === 0 ? 1 : dist === 1 ? 0.85 : 1;
+        other.style.transform = dist === 0 ? 'translateY(-12px) scale(1.15)' :
+                                 dist === 1 ? 'translateY(-6px) scale(1.07)' : 'scale(1)';
+      });
+    });
+    item.addEventListener('mouseleave', () => {
+      arr.forEach(other => other.style.transform = '');
+    });
+  });
+
+  // ── Counter animation ────────────────────────────
+  function countUp(el, to, dur) {
+    const start = Date.now();
+    const tick = () => {
+      const p = Math.min(1, (Date.now()-start)/dur);
+      el.textContent = Math.floor(p * to);
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+  const statsSection = document.querySelector('#stats-section');
+  let counted = false;
+  new IntersectionObserver(entries => {
+    if (entries[0].isIntersecting && !counted) {
+      counted = true;
+      countUp(document.getElementById('s1'), 8, 800);
+      countUp(document.getElementById('s2'), 500, 1200);
+      countUp(document.getElementById('s3'), 120, 1000);
+    }
+  }, { threshold: 0.5 }).observe(statsSection);
+
+  // ── Dynamic Island click to hero ─────────────────
+  document.querySelector('.dynamic-island').addEventListener('click', () => {
+    document.getElementById('hero').scrollIntoView({ behavior: 'smooth' });
+  });
+</script>
+</body>
+</html>
